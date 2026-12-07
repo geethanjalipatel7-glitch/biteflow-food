@@ -1,0 +1,79 @@
+﻿{% extends "base.html" %}
+{% block title %}Your Cart — BiteFlow{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">Shopping Cart</h4>
+{% if items %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card p-4">
+        <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+          <img src="{{ restaurant.image_url or default_rest_img }}" alt="{{ restaurant.name }}" class="order-item-thumb">
+          <div>
+            <span class="text-muted small">Ordering from</span>
+            <h5 class="fw-bold mb-0">{{ restaurant.name }}</h5>
+          </div>
+        </div>
+        {% for row in items %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom gap-2">
+            <div class="d-flex align-items-center gap-3">
+              <img src="{{ row.item.image_url or default_food_img }}" alt="{{ row.item.name }}" class="order-item-thumb">
+              <div>
+                <div class="fw-semibold">{{ row.item.name }}</div>
+                <div class="small text-muted">Rs. {{ "{:,.2f}".format(row.item.price) }} each</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <form method="post" action="{{ url_for('update_cart', item_id=row.item.id) }}" class="d-inline">
+                <input type="hidden" name="action" value="dec">
+                <button class="btn btn-sm btn-outline-secondary">-</button>
+              </form>
+              <span class="fw-bold px-1">{{ row.qty }}</span>
+              <form method="post" action="{{ url_for('update_cart', item_id=row.item.id) }}" class="d-inline">
+                <input type="hidden" name="action" value="inc">
+                <button class="btn btn-sm btn-outline-secondary">+</button>
+              </form>
+              <span class="fw-bold ms-3">Rs. {{ "{:,.2f}".format(row.line_total) }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card p-4">
+        <h5 class="fw-bold mb-3">Bill & Checkout</h5>
+        <div class="d-flex justify-content-between mb-1"><span>Item Total</span><span>Rs. {{ "{:,.2f}".format(subtotal) }}</span></div>
+        <div class="d-flex justify-content-between mb-2"><span>Delivery Fee</span><span>Rs. {{ "{:,.2f}".format(delivery_fee) }}</span></div>
+        <div class="d-flex justify-content-between fw-bold fs-5 border-top pt-2 mb-3">
+          <span>To Pay</span><span class="text-danger">Rs. {{ "{:,.2f}".format(grand_total) }}</span>
+        </div>
+
+        {% if current_user_name %}
+          <form method="post" action="{{ url_for('checkout') }}">
+            <div class="mb-3">
+              <label class="form-label">Delivery Address</label>
+              <textarea name="delivery_address" class="form-control" rows="2" required>{{ user.address if user and user.address else '' }}</textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Payment Method</label>
+              <select name="payment_method" class="form-select">
+                <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+                <option value="Card">Credit / Debit Card</option>
+                <option value="COD">Cash on Delivery</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-danger w-100 fw-semibold">Place Order & Pay</button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-dark w-100">Login to Place Order</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card p-5 text-center">
+    <h5 class="text-muted mb-3">Your cart is empty</h5>
+    <div><a href="{{ url_for('index') }}" class="btn btn-danger">Browse Restaurants</a></div>
+  </div>
+{% endif %}
+{% endblock %}

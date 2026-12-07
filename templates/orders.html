@@ -1,0 +1,56 @@
+﻿{% extends "base.html" %}
+{% block title %}My Orders — BiteFlow{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">My Orders & Live Tracking</h4>
+{% for entry in order_details %}
+  {% set o = entry.order %}
+  <div class="card p-4 mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
+      <div class="d-flex align-items-center gap-3">
+        <img src="{{ o.restaurant_image or default_rest_img }}" alt="{{ o.restaurant_name }}" class="order-item-thumb">
+        <div>
+          <span class="badge bg-dark me-2">{{ o.order_code }}</span>
+          <strong class="fs-5">{{ o.restaurant_name }}</strong>
+          <div class="small text-muted">{{ o.created_at }} • {{ o.payment_status }}</div>
+        </div>
+      </div>
+      <div class="text-end">
+        <div class="fw-bold fs-5 text-danger">Rs. {{ "{:,.2f}".format(o.total_amount) }}</div>
+        <span class="badge bg-success">{{ o.status }}</span>
+      </div>
+    </div>
+
+    <div class="row g-2 mb-3">
+      {% for it in entry.line_items %}
+        <div class="col-md-6">
+          <div class="d-flex align-items-center gap-3 p-2 bg-light rounded-3">
+            <img src="{{ it.image_url or default_food_img }}" alt="{{ it.item_name }}" class="order-item-thumb">
+            <div class="flex-grow-1">
+              <div class="fw-semibold small">{{ it.item_name }}</div>
+              <div class="text-muted small">Qty: {{ it.quantity }} × Rs. {{ "{:,.2f}".format(it.unit_price) }}</div>
+            </div>
+            <div class="fw-bold small">Rs. {{ "{:,.2f}".format(it.quantity * it.unit_price) }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="small text-muted mb-3">Deliver to: {{ o.delivery_address }}</div>
+
+    <div class="row g-2 text-center small">
+      {% for stage in order_stages %}
+        <div class="col-3">
+          <div class="p-2 rounded {{ 'bg-success text-white fw-bold' if loop.index0 <= entry.stage_idx else 'bg-light text-muted' }}">
+            {{ stage }}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  <div class="card p-5 text-center">
+    <p class="text-muted mb-3">No orders placed yet.</p>
+    <div><a href="{{ url_for('index') }}" class="btn btn-danger">Order Now</a></div>
+  </div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,130 @@
+﻿{% extends "base.html" %}
+{% block title %}Admin Dashboard — BiteFlow{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">Restaurant Admin Dashboard</h4>
+
+<div class="card p-4 mb-4">
+  <h5 class="fw-bold mb-3">Live Customer Orders</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Order ID</th>
+          <th>Customer</th>
+          <th>Restaurant</th>
+          <th>Amount</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Update Stage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td class="fw-bold">{{ o.order_code }}</td>
+            <td>{{ o.customer_name }}<div class="small text-muted">{{ o.delivery_address }}</div></td>
+            <td>{{ o.restaurant_name }}</td>
+            <td class="fw-semibold">Rs. {{ "{:,.2f}".format(o.total_amount) }}</td>
+            <td><span class="badge bg-info-subtle text-dark">{{ o.payment_status }}</span></td>
+            <td><span class="badge bg-success">{{ o.status }}</span></td>
+            <td>
+              <form method="post" action="{{ url_for('update_order_status', order_id=o.id) }}" class="d-flex gap-1">
+                <select name="status" class="form-select form-select-sm">
+                  {% for st in order_stages %}
+                    <option value="{{ st }}" {{ 'selected' if o.status == st }}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+                <button class="btn btn-sm btn-dark">Save</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-3">No customer orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-5">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3">Add Restaurant Profile</h5>
+      <form method="post" action="{{ url_for('add_restaurant') }}">
+        <div class="mb-2"><input type="text" name="name" class="form-control" placeholder="Restaurant Name" required></div>
+        <div class="mb-2"><input type="text" name="cuisine" class="form-control" placeholder="Cuisine (e.g., Chinese, Biryani)" required></div>
+        <div class="mb-2"><input type="text" name="location" class="form-control" placeholder="Location" required></div>
+        <div class="mb-2"><input type="text" name="delivery_time" class="form-control" value="25-35 mins" placeholder="Delivery Time"></div>
+        <div class="mb-2"><input type="url" name="image_url" class="form-control" placeholder="Image URL (optional)"></div>
+        <div class="mb-3"><input type="text" name="tagline" class="form-control" placeholder="Short Tagline"></div>
+        <button class="btn btn-danger w-100">Add Restaurant</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3">Add Menu Item</h5>
+      <form method="post" action="{{ url_for('add_menu_item') }}">
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            <select name="restaurant_id" class="form-select" required>
+              {% for r in restaurants %}
+                <option value="{{ r.id }}">{{ r.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <input type="text" name="name" class="form-control" placeholder="Dish Name" required>
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-md-4"><input type="text" name="category" class="form-control" placeholder="Category (Starters)" required></div>
+          <div class="col-md-4"><input type="number" step="0.01" name="price" class="form-control" placeholder="Price (Rs.)" required></div>
+          <div class="col-md-4">
+            <select name="is_veg" class="form-select">
+              <option value="1">Veg</option>
+              <option value="0">Non-Veg</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-2"><input type="url" name="image_url" class="form-control" placeholder="Dish Image URL (optional)"></div>
+        <div class="mb-3"><input type="text" name="description" class="form-control" placeholder="Dish description"></div>
+        <button class="btn btn-dark w-100">Add to Menu</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card p-4">
+  <h5 class="fw-bold mb-3">Manage Food Menu</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Dish</th><th>Restaurant</th><th>Category</th><th>Price</th><th>Availability</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for m in menu_items %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <img src="{{ m.image_url or default_food_img }}" alt="{{ m.name }}" class="order-item-thumb">
+                <span class="fw-semibold">{{ m.name }}</span>
+              </div>
+            </td>
+            <td>{{ m.restaurant_name }}</td>
+            <td>{{ m.category }}</td>
+            <td>Rs. {{ "{:,.2f}".format(m.price) }}</td>
+            <td><span class="badge {{ 'bg-success' if m.is_available else 'bg-secondary' }}">{{ 'In Stock' if m.is_available else 'Out of Stock' }}</span></td>
+            <td>
+              <form method="post" action="{{ url_for('toggle_menu_item', item_id=m.id) }}">
+                <button class="btn btn-sm btn-outline-dark">Toggle Stock</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

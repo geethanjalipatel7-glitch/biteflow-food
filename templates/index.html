@@ -1,0 +1,39 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="p-4 p-md-5 mb-4 bg-white rounded-4 shadow-sm">
+  <div class="row align-items-center">
+    <div class="col-lg-7">
+      <span class="badge bg-danger-subtle text-danger mb-2">Fast & Fresh Delivery</span>
+      <h1 class="fw-bold mb-2">Craving something delicious? Order in clicks.</h1>
+      <p class="text-muted mb-3">Browse top local restaurants, customize your cart, pay seamlessly, and track every order live.</p>
+      <form method="get" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search restaurant, cuisine, or area...">
+        <button class="btn btn-danger px-4">Search</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<h4 class="fw-bold mb-3">Partner Restaurants</h4>
+<div class="row g-4">
+  {% for r in restaurants %}
+    <div class="col-md-4">
+      <div class="card h-100">
+        <img src="{{ r.image_url or default_rest_img }}" alt="{{ r.name }}" class="rest-cover">
+        <div class="p-4 d-flex flex-column flex-grow-1">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h5 class="fw-bold mb-0">{{ r.name }}</h5>
+            <span class="badge bg-success">{{ r.rating }} ★</span>
+          </div>
+          <div class="text-danger small fw-semibold mb-1">{{ r.cuisine }}</div>
+          <div class="text-muted small mb-2">{{ r.location }} • {{ r.delivery_time }}</div>
+          <p class="small text-secondary flex-grow-1">{{ r.tagline }}</p>
+          <a href="{{ url_for('restaurant_menu', rest_id=r.id) }}" class="btn btn-outline-danger w-100 fw-semibold">View Menu</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12"><div class="alert alert-light">No restaurants matched your search.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
